@@ -180,7 +180,7 @@ jobs:
         uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab # v2.24.0
         with:
           egress-policy: audit
-      - uses: TimSchoenle/actions/actions/rust/coverage-codecov@96e7d418d3210ad152af9cb3af87884949ff3529 # tag=actions-rust-coverage-codecov-v2.1.10
+      - uses: TimSchoenle/actions/actions/rust/coverage-codecov@375e94a1206892a72abb6caa2c7cc6109cc2be28 # tag=actions-rust-coverage-codecov-v2.1.11
         with:
           test_arguments: --workspace --all-features
           flags: rust
