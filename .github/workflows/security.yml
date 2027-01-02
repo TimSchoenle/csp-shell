@@ -13,8 +13,7 @@ name: security
 # under the category jactionlint. .github/jactionlint.yaml turns off the rules this repository
 # does not want.
 #
-# Dependency advisories are not here. `cargo deny check` in ci.yml already reports them, without
-# blocking a merge, against
+# Dependency advisories are not here. `cargo deny check` in ci.yml already covers them against
 # the committed `Cargo.lock`, and the weekly schedule below has a sibling there so an advisory
 # published against an unchanged tree is still caught. Two gates reading two configurations for
 # one advisory database is how they end up disagreeing.
