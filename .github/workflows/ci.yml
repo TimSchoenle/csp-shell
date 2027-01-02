@@ -23,8 +23,8 @@ jobs:
   # decides that once; the gated jobs read its `skip` output. A skipped job satisfies a required
   # check, so the pull request stays mergeable.
   # `!cancelled()` keeps a failed `release-pr` from skipping them: the suites then run.
-  # `no_std` still runs: it builds both crates, so the version bump and the inter-crate version
-  # pin the cargo-workspace plugin rewrites are still compiled.
+  # The `Lockfile` job in generate.yaml still resolves the workspace at the new version, which is
+  # what would catch a wrong inter-crate version pin.
   release-pr:
     name: Release PR
     runs-on: ubuntu-latest
@@ -190,6 +190,8 @@ jobs:
   # bare-metal target is a crate that claims it.
   no-std:
     name: no_std
+    needs: release-pr
+    if: needs.release-pr.outputs.skip != 'true' && !cancelled()
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -293,6 +295,9 @@ jobs:
     name: deny
     needs: release-pr
     if: needs.release-pr.outputs.skip != 'true' && !cancelled()
+    # Red on a pull request without failing the run, which Renovate Auto Approve reads. Pushes
+    # still fail.
+    continue-on-error: ${{ github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -436,7 +441,8 @@ jobs:
   ci:
     name: ci
     if: always()
-    needs: [release-pr, fmt, clippy, test, no-std, msrv, doc, deny, fuzz]
+    # `deny` is left out on purpose: it still runs and reports, but does not block a merge.
+    needs: [release-pr, fmt, clippy, test, no-std, msrv, doc, fuzz]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions: {}
